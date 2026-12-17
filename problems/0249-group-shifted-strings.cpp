@@ -4,18 +4,14 @@
 
 class Solution {
 private:
-    // Shifts 'str' by 'num' positions. ghi, 6 -> abc
-    string shiftDown(const string& str, int shift) {
-        // Shift down to not deal with char overflow (z = 122, char goes -128 to 127)
-        string ans = "";
-
-        for (char c : str) {
+    // SHIFT DOWN: ghi 6 -> abc
+    // Mindful of char overflow (z = 122, char goes -128 to 127)
+    string shiftDown(string str, int shift) {
+        for (char& c : str) {
             c -= shift;
             if (c < 'a') c += 26;
-            ans += c;
         }
-
-        return ans;
+        return str;
     }
 
 public:
@@ -25,19 +21,21 @@ public:
         groupName (shifted to start with A) -> list of indices of members
 
         move the vector<string> into the final answer
+
+        N = length(strings), M = length(str), G = num groups
+        Time: O(N*M + G) -> O(N*M) // G is constant and <= N so gets ignored
+        Space: O(N*M)
         */
 
         std::unordered_map<string, vector<string>> groups;
 
-        for (string s : strings) {
-            string group = shiftDown(s, s[0] - 'a');   // shift group to start with A
-            groups[group].push_back(s); // add string to group
-            // cout << "group " << group << " gets " << s << endl;
+        for (const string& s : strings) {
+            string group = shiftDown(s, s[0] - 'a');    // shift to start with A
+            groups[group].push_back(s);
         }
 
         vector<vector<string>> finalGroups;
         for (auto& p : groups) {
-            // p: <string, vector<string>>
             finalGroups.push_back(std::move(p.second));
         }
 
